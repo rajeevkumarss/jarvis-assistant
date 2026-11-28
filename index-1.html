@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#050b18">
+<title>JARVIS • Personal Assistant</title>
+<style>
+:root{color-scheme:dark;--cyan:#48caff;--muted:#9bb1c7}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(circle at 50% 35%,#102e50 0,#071426 38%,#030812 78%);color:#eaf7ff;font-family:system-ui,Arial,sans-serif;display:flex;justify-content:center;align-items:center;padding:22px}
+main{width:min(100%,520px);text-align:center}
+.brand{font-size:13px;letter-spacing:.35em;color:var(--cyan);margin-bottom:8px}
+h1{font-size:34px;letter-spacing:.16em;margin:0}
+.sub{font-size:12px;letter-spacing:.18em;color:var(--muted);margin:8px 0 26px}
+.orb-wrap{display:flex;justify-content:center;margin:12px 0 22px}
+.orb{width:190px;height:190px;border-radius:50%;border:1px solid #54caffaa;background:radial-gradient(circle,#174b70 0,#0a2037 48%,#06101e 70%);box-shadow:0 0 22px #25baff88,inset 0 0 30px #28bfff55;display:grid;place-items:center;position:relative}
+.orb:before,.orb:after{content:"";position:absolute;inset:-12px;border:1px solid #3bbfff77;border-radius:50%;animation:pulse 3s infinite}
+.orb:after{inset:-24px;opacity:.45;animation-delay:1s}
+@keyframes pulse{50%{transform:scale(1.06);opacity:.25}}
+.mic{font-size:62px;filter:drop-shadow(0 0 12px #4bcaff)}
+button{border:1px solid #55caff;background:linear-gradient(135deg,#12669b,#123d69);color:white;border-radius:14px;padding:14px 20px;font-size:16px;font-weight:650;box-shadow:0 0 18px #168dcc44}
+button:active{transform:scale(.98)}
+#listen{width:100%;margin:8px 0 10px}
+.status{color:#8fffc5;font-size:13px;margin:12px}
+.panel{background:#09192be8;border:1px solid #1d5275;border-radius:16px;padding:15px;text-align:left;margin-top:14px;min-height:76px}
+.label{font-size:11px;letter-spacing:.15em;color:var(--cyan);margin-bottom:6px}
+#heard,#reply{font-size:15px;line-height:1.5;overflow-wrap:anywhere}
+.tools{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.tools button{font-size:13px;padding:12px}
+small{display:block;color:#8ca4ba;line-height:1.5;margin-top:18px}
+</style>
+</head>
+<body>
+<main>
+  <div class="brand">PERSONAL AI SYSTEM</div>
+  <h1>J.A.R.V.I.S</h1>
+  <div class="sub">VOICE ASSISTANT • STARTER EDITION</div>
+  <div class="orb-wrap"><div class="orb"><div class="mic">◉</div></div></div>
+  <div class="status" id="status">● READY</div>
+  <button id="listen">🎙️ JARVIS से बात करें</button>
+  <div class="panel"><div class="label">YOU SAID</div><div id="heard">अभी कुछ नहीं कहा</div></div>
+  <div class="panel"><div class="label">JARVIS RESPONSE</div><div id="reply">नमस्ते! मैं JARVIS हूँ। माइक्रोफोन दबाकर बात शुरू करें।</div></div>
+  <div class="tools">
+    <button id="time">🕒 समय बताओ</button>
+    <button id="date">📅 तारीख बताओ</button>
+    <button id="youtube">▶ YouTube खोलो</button>
+    <button id="google">🌐 Google खोलो</button>
+  </div>
+  <small>यह शुरुआती मुफ्त डेमो है। आवाज़ की सुविधा आपके Chrome और फोन के speech-service support पर निर्भर करती है। अभी इसमें इंटरनेट वाला generative AI brain शामिल नहीं है।</small>
+</main>
+<script>
+const statusEl=document.getElementById('status');
+const heardEl=document.getElementById('heard');
+const replyEl=document.getElementById('reply');
+function speak(text){
+  replyEl.textContent=text;
+  if(!('speechSynthesis' in window)) return;
+  window.speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance(text);
+  u.lang='hi-IN';u.rate=0.95;u.pitch=1;
+  window.speechSynthesis.speak(u);
+}
+function respond(text){statusEl.textContent='● READY';speak(text);}
+function openUrl(url){window.open(url,'_blank','noopener');}
+function command(raw){
+  const q=raw.toLowerCase();
+  if(q.includes('समय')||q.includes('time')){
+    respond('अभी समय है '+new Date().toLocaleTimeString('hi-IN',{hour:'numeric',minute:'2-digit'}));
+  }else if(q.includes('तारीख')||q.includes('date')){
+    respond('आज '+new Date().toLocaleDateString('hi-IN',{day:'numeric',month:'long',year:'numeric'})+' है।');
+  }else if(q.includes('यूट्यूब')||q.includes('youtube')){
+    respond('YouTube खोल रहा हूँ।');openUrl('https://www.youtube.com');
+  }else if(q.includes('गूगल')||q.includes('google')||q.includes('खोज')){
+    respond('Google खोल रहा हूँ।');openUrl('https://www.google.com');
+  }else if(q.includes('नमस्ते')||q.includes('हेलो')||q.includes('hello')||q.includes('hi')){
+    respond('नमस्ते! मैं JARVIS हूँ। बताइए, मैं आपकी क्या मदद करूँ?');
+  }else{
+    respond('मैंने सुना: '+raw+'। अभी मैं शुरुआती संस्करण हूँ। आगे इसमें AI brain जोड़ेंगे।');
+  }
+}
+document.getElementById('time').onclick=()=>command('समय बताओ');
+document.getElementById('date').onclick=()=>command('तारीख बताओ');
+document.getElementById('youtube').onclick=()=>command('YouTube खोलो');
+document.getElementById('google').onclick=()=>command('Google खोलो');
+document.getElementById('listen').onclick=()=>{
+ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!SR){statusEl.textContent='● VOICE NOT SUPPORTED';respond('इस ब्राउज़र में voice recognition उपलब्ध नहीं है। Chrome अपडेट करके HTTPS वेबसाइट पर फिर कोशिश करें।');return;}
+ const r=new SR();r.lang='hi-IN';r.interimResults=false;r.maxAlternatives=1;
+ r.onstart=()=>statusEl.textContent='● LISTENING...';
+ r.onerror=(e)=>{statusEl.textContent='● VOICE ERROR';speak('आवाज़ पहचानने में समस्या हुई। माइक्रोफोन अनुमति और इंटरनेट जाँचें।');};
+ r.onend=()=>{if(statusEl.textContent.includes('LISTENING'))statusEl.textContent='● READY';};
+ r.onresult=(e)=>{const t=e.results[0][0].transcript;heardEl.textContent=t;command(t);};
+ try{r.start();}catch(e){respond('माइक्रोफोन शुरू नहीं हो पाया। कृपया दोबारा कोशिश करें।');}
+};
+</script>
+</body>
+</html>
